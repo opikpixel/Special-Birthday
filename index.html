@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Special Birthday Book — 09 November 2007</title>
 
-  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Dancing Script -->
+  <!-- Google Fonts: Silkscreen (Pixel RPG), Cormorant Garamond, Plus Jakarta Sans & Dancing Script -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Ambient Floating Dust Particles -->
-  <div id="ambient-particles" class="ambient-particles" aria-hidden="true"></div>
+  <!-- HD-2D / 3D Diorama Canvas Mount -->
+  <div id="world-stage" class="world-stage" aria-label="Dunia Pixel 3D Taman Kecil dan Ruang Keluarga"></div>
 
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -26,345 +26,809 @@
   <!-- Optional Custom MP3 Audio (Taruh file lagu dengan nama bgm.mp3 di folder ini jika ingin memakai lagu MP3 sendiri, jika tidak ada maka otomatis memakai melodi Music Box) -->
   <audio id="bg-audio" loop preload="auto"></audio>
 
-  <!-- Top Header Landmark -->
-  <header class="top-bar">
-    <div class="page-counter-pill" aria-live="off">
-      <span id="page-counter-text">Sampul Buku</span>
+  <!-- =========================================================
+       TITLE & GATE QUIZ SCREEN (Menutup Live 3D Taman Kecil)
+       ========================================================= -->
+  <div id="title-gate-screen" class="title-gate-screen is-visible" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="title-gate-backdrop"></div>
+    <div class="title-gate-layout">
+      <div class="title-hero-copy">
+        <span class="pixel-badge">★ PIXEL QUEST 3D — KADO DIGITAL ★</span>
+        <p class="chapter-tag">Special Memory Book</p>
+        <h1 id="gate-title" class="serif-title">The Ninth of November</h1>
+        <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
+        <p class="handwriting-accent">Sebuah catatan kecil yang tulus</p>
+        <p class="hero-sub">
+          Taman Kecil menantimu. Jawab pertanyaan kunci di bawah untuk membuka gerbang dan memulai petualangan kecil di hari spesialmu.
+        </p>
+      </div>
+
+      <div class="pixel-gate-card">
+        <form id="gate-form" class="gate-quiz-box" action="#" method="POST" novalidate>
+          <label for="birthday-name-input" class="gate-question-label">
+            Siapa yang ulang tahun pada 09 November 2007 ?
+          </label>
+          <span id="gate-hint" class="gate-hint">
+            Ketik nama orang spesial tersebut untuk membuka lembaran buku ini.
+          </span>
+          <input
+            type="text"
+            id="birthday-name-input"
+            name="birthday_person"
+            class="gate-input"
+            placeholder="Ketik nama di sini..."
+            aria-describedby="gate-hint gate-feedback"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="words"
+            spellcheck="false"
+            enterkeyhint="done"
+            required
+          >
+          <div id="gate-feedback" class="gate-feedback"></div>
+
+          <button type="submit" id="gate-submit-btn" class="btn-primary-gold">
+            <span>Buka Lembaran Buku</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <p class="gate-edition-note">
+          09 • 11 • 2007 — Warm Edition
+        </p>
+      </div>
     </div>
+  </div>
 
-    <button
-      type="button"
-      id="music-toggle-btn"
-      class="music-btn"
-      aria-pressed="false"
-    >
-      <span class="music-bars" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-      <span id="music-label">Musik: Mati</span>
-    </button>
-  </header>
-
-  <!-- Main Flipbook Stage -->
-  <main class="book-stage">
-    <div class="book-wrapper">
-      <!-- Physical Book Spine & Stacked Paper Edges -->
-      <div class="book-spine" aria-hidden="true"></div>
-      <div class="book-page-edges" aria-hidden="true"></div>
-
-      <!-- =========================================================
-           HALAMAN 1 (SAMPUL): Pertanyaan Kunci "09 November 2007"
-           ========================================================= -->
-      <section class="book-page page-cover is-active" aria-hidden="false">
-        <div class="cover-frame">
-          <div>
-            <p class="chapter-tag">Special Memory Book</p>
-            <h1 class="serif-title" data-page-heading tabindex="-1">The Ninth of November</h1>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-            <p class="handwriting-accent">Sebuah catatan kecil yang tulus</p>
+  <!-- =========================================================
+       IN-GAME HUD (Quest Tracker, Scene Badge, Musik, Prompt)
+       ========================================================= -->
+  <div id="game-hud" class="game-hud is-hidden" aria-hidden="true">
+    <header class="hud-top-bar">
+      <!-- Top-Left: Quest Tracker Card -->
+      <div class="hud-left-cluster">
+        <button type="button" id="quest-tracker-btn" class="hud-quest-card" aria-expanded="false" aria-controls="modal-quest-map">
+          <div class="hud-quest-header">
+            <span class="quest-star" aria-hidden="true">★</span>
+            <span class="quest-label-tag">MISI SAAT INI</span>
+            <span id="quest-progress-count" class="quest-count-badge">0/6</span>
           </div>
+          <p id="quest-current-title" class="hud-quest-title">Baca kotak surat di Taman Kecil</p>
+          <p id="quest-current-hint" class="hud-quest-hint">Dekati kotak surat kayu di dekat tempatmu berdiri</p>
+        </button>
 
-          <form id="gate-form" class="gate-quiz-box" action="#" method="POST" novalidate>
-            <label for="birthday-name-input" class="gate-question-label">
-              Siapa yang ulang tahun pada 09 November 2007 ?
-            </label>
-            <span id="gate-hint" class="gate-hint">
-              Ketik nama orang spesial tersebut untuk membuka lembaran buku ini.
-            </span>
-            <input
-              type="text"
-              id="birthday-name-input"
-              name="birthday_person"
-              class="gate-input"
-              aria-describedby="gate-hint gate-feedback"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="words"
-              spellcheck="false"
-              enterkeyhint="done"
-              required
-            >
-            <div id="gate-feedback" class="gate-feedback"></div>
+        <div id="scene-location-pill" class="hud-scene-pill">
+          <span class="scene-dot" aria-hidden="true"></span>
+          <span id="scene-location-name">Taman Kecil</span>
+        </div>
+      </div>
 
-            <button type="submit" id="gate-submit-btn" class="btn-primary-gold">
-              <span>Buka Lembaran Buku</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
+      <!-- Top-Right: Map/Shortcuts, Controls, Music -->
+      <div class="hud-right-cluster">
+        <button type="button" id="open-map-btn" class="hud-icon-btn" title="Peta &amp; Pintasan Lembar">
+          <span aria-hidden="true">🗺️</span>
+          <span class="hud-btn-text">Peta</span>
+        </button>
 
-          <p style="font-size: 0.75rem; color: rgba(243, 229, 171, 0.65);">
-            09 • 11 • 2007 — Warm Edition
+        <button type="button" id="open-help-btn" class="hud-icon-btn" title="Cara Bermain">
+          <span aria-hidden="true">?</span>
+        </button>
+
+        <button
+          type="button"
+          id="music-toggle-btn"
+          class="music-btn"
+          aria-pressed="false"
+        >
+          <span class="music-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span id="music-label">Musik: Mati</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating World Interaction Prompt -->
+    <button type="button" id="interact-prompt" class="interact-prompt is-hidden" aria-live="polite">
+      <span class="prompt-key">E</span>
+      <span id="interact-prompt-text">Periksa</span>
+    </button>
+
+    <!-- Toast Notification -->
+    <div id="hud-toast" class="hud-toast is-hidden" role="status"></div>
+
+    <!-- Bottom Controls: Key Hint + Virtual D-Pad for Mobile/Touch -->
+    <div class="hud-bottom-bar">
+      <div class="controls-pill">
+        <span>Gerak: <strong>WASD</strong> / <strong>Panah</strong> / <strong>Klik Lantai</strong></span>
+        <span class="sep">•</span>
+        <span>Interaksi: <strong>E</strong> / <strong>Spasi</strong> / <strong>Ketuk</strong></span>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-label="Kontrol Arah">
+        <div class="dpad-grid">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Jalan ke atas">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Jalan ke kiri">◀</button>
+          <button type="button" class="dpad-btn dpad-center" id="dpad-interact-btn" aria-label="Interaksi">E</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Jalan ke kanan">▶</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Jalan ke bawah">▼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: KOTAK SURAT (LEMBAR 1 — Happy Birthday Annisa)
+       ========================================================= -->
+  <div id="modal-mailbox" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="mailbox-heading">
+    <div class="pixel-paper-window lined-letter-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup surat">✕</button>
+      <div class="pixel-header-gem" aria-hidden="true">💌</div>
+      <p class="chapter-tag">Lembar Pertama • 09 November</p>
+      <h2 id="mailbox-heading" class="serif-title modal-heading-pixel">Happy Birthday Annisa</h2>
+      <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
+
+      <div class="lined-paper-body">
+        <p class="lead-quote">
+          “Hari ini adalah yang spesial banget dimana orang yang paling cantik sejagat raya sedang ulang tahun”
+        </p>
+        <p class="prose-text">
+          Selamat bertambah usia yaa, Nisaaaa. Semoga hari ini penuh dengan senyuman hangat dan hal-hal baik yang bikin hati kamu bahagia.
+        </p>
+      </div>
+
+      <button type="button" class="pixel-action-btn" id="btn-save-mailbox-clue">
+        <span>Simpan petunjuk &amp; jelajahi taman</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: KAKEK TAMAN (NPC Penunjuk Jalan)
+       ========================================================= -->
+  <div id="modal-grandpa" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="grandpa-heading">
+    <div class="pixel-paper-window dialog-compact-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup dialog">✕</button>
+      <div class="npc-dialog-row">
+        <canvas id="grandpa-portrait" width="64" height="64" class="npc-portrait-canvas" aria-hidden="true"></canvas>
+        <div>
+          <p class="chapter-tag" style="text-align: left; margin-bottom: 0.2rem;">Kakek Taman</p>
+          <h2 id="grandpa-heading" class="serif-title" style="text-align: left; font-size: 1.55rem;">Penjaga Taman Kecil</h2>
+        </div>
+      </div>
+      <p id="grandpa-dialog-text" class="prose-text" style="text-align: left; margin: 0.75rem 0 1rem;">
+        Selamat ulang tahun, Annisa! Ada seseorang yang menunggumu di dalam rumah. Tapi pintunya terkunci... katanya ia sempat menitipkan kunci di Gerai Buah di seberang jembatan kayu sebelah kiri.
+      </p>
+      <button type="button" class="pixel-action-btn" data-close-modal>
+        <span>Mengerti, terimakasih Kek!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2A: PINTU RUMAH TERKUNCI
+       ========================================================= -->
+  <div id="modal-locked" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="locked-heading">
+    <div class="pixel-paper-window dialog-compact-card text-center">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup">✕</button>
+      <div class="pixel-lock-badge" aria-hidden="true">🔒</div>
+      <p class="chapter-tag">SEBUAH PINTU, SEBUAH RAHASIA</p>
+      <h2 id="locked-heading" class="pixel-alert-title">Terkunci.</h2>
+      <p class="prose-text">Sepertinya kamu membutuhkan sebuah kunci.</p>
+      <button type="button" class="pixel-action-btn" id="btn-hint-find-key">
+        <span>Hint: cari petunjuk →</span>
+      </button>
+      <button type="button" class="pixel-text-link" data-close-modal>Kembali menjelajah</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2B: KUNCI DITEMUKAN DI GERAI BUAH
+       ========================================================= -->
+  <div id="modal-key-found" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="key-heading">
+    <div class="pixel-paper-window dialog-compact-card text-center">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup">✕</button>
+      <div class="pixel-key-glow" aria-hidden="true">🗝️</div>
+      <p class="chapter-tag">SEBUAH KUNCI DITEMUKAN</p>
+      <h2 id="key-heading" class="pixel-alert-title">Kunci rumah ditemukan.</h2>
+      <p class="prose-text">
+        Di balik peti buah berwarna biru di gerai Pak Pedagang, terselip kunci kuningan rumah! Sekarang kamu bisa membuka pintu rumah utama.
+      </p>
+      <button type="button" class="pixel-action-btn" id="btn-collect-key">
+        <span>Simpan kunci dan kembali</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: DIALOG SENDER (LEMBAR 2 — Sebuah Kata Maaf)
+       ========================================================= -->
+  <div id="modal-apology" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="apology-heading">
+    <div class="pixel-paper-window dialog-story-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup">✕</button>
+      <div class="npc-dialog-row">
+        <canvas id="sender-portrait" width="64" height="64" class="npc-portrait-canvas" aria-hidden="true"></canvas>
+        <div>
+          <p class="chapter-tag" style="text-align: left; margin-bottom: 0.2rem;">Lembar Kedua • Dari Hati</p>
+          <h2 id="apology-heading" class="serif-title" style="text-align: left;">Sebuah Kata Maaf</h2>
+        </div>
+      </div>
+
+      <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
+
+      <p class="handwriting-accent" style="text-align: center;">Untuk Annisa,</p>
+      <p class="lead-quote">
+        “Minta maaf yaaa Nisss if i have made you uncomfortable”
+      </p>
+      <p class="prose-text">
+        Maybe belakangan ini suasana di antara kita terasa agak nervous. Sebelum melangkah lebih jauh di hari spesialmu ini, izinkan i'm sharing sedikit cerita di halaman sebelah...
+      </p>
+
+      <button type="button" class="pixel-action-btn" id="btn-open-scroll-letter">
+        <span>Baca Ceritaku</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: GULUNGAN SURAT PANJANG (LEMBAR 3 — Cerita Dari Aku)
+       ========================================================= -->
+  <div id="modal-scroll-letter" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="scroll-heading">
+    <div class="scroll-modal-shell">
+      <div class="scroll-rod scroll-rod-top" aria-hidden="true"></div>
+      <div class="pixel-paper-window scroll-parchment-body">
+        <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup surat gulungan">✕</button>
+        <div class="pixel-header-gem" aria-hidden="true">📜</div>
+        <p class="chapter-tag">Lembar Ketiga • Cerita Panjang</p>
+        <h2 id="scroll-heading" class="serif-title">Cerita Dari Aku</h2>
+        <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
+
+        <!-- =======================================================
+             TEMPAT MENGISI LONG TEXT KAMU:
+             Silakan ubah teks di dalam <div class="letter-scroll-box">
+             di bawah ini dengan cerita lengkap versi kamu.
+             ======================================================= -->
+        <div class="letter-scroll-box" tabindex="0" role="region" aria-label="Isi surat cerita">
+          <p>
+            <strong>Annisa</strong>
+          </p>
+          <p>
+            I'am really sorry ygy Nisa yang sebesar besarnya mungkin i diduga sempat punya perasaan angry kepada Annisa saat mau puncak bareng but tidak jadi karena mau ke Cirebon, this is letak perasaan saya tidak ada perasaan marah but just kecewa dan sedih sampai i am feel down diri atau jatuh sakit karena terus memikirkan hal hal yang sudah direncanakan tapi tidak terjadi
+          </p>
+          <p>
+            I just want you to know that im very happy when i was on your side, because you always make me smile and happy, also you always support me when im down and give me motivation to chase my dream, when i remember it make me smile , edann gpp yay sok english , i still learning niss
+          </p>
+          <p>
+            i hope you always happy and healthy, always success in your life, aamiin, and you can play with me hmmmmmm...... if we meet again ?, can ????? i fell nervous
+          </p>
+          <p>
+            oh yeah, plss you can follow Mojang Jajaka with me??? humm i will excited and lets goooo !!!!!
           </p>
         </div>
-      </section>
 
-      <!-- =========================================================
-           HALAMAN 2 (LEMBAR 1): Happy Birthday Annisa
-           ========================================================= -->
-      <section class="book-page is-upcoming" inert aria-hidden="true">
-        <div class="page-inner-frame">
-          <div>
-            <p class="chapter-tag">Lembar Pertama • 09 November</p>
-            <h2 class="serif-title" data-page-heading tabindex="-1">Happy Birthday Annisa</h2>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-          </div>
-
-          <div class="story-body">
-            <!-- Ilustrasi Kue Ulang Tahun Elegan -->
-            <div style="text-align: center;" aria-hidden="true">
-              <svg width="78" height="78" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M32 10C32 10 28 15 28 18C28 20.2091 29.7909 22 32 22C34.2091 22 36 20.2091 36 18C36 15 32 10 32 10Z" fill="#D4AF37"/>
-                <rect x="30" y="22" width="4" height="8" rx="1" fill="#9E4747"/>
-                <rect x="16" y="30" width="32" height="12" rx="4" fill="#F3E5AB" stroke="#9E4747" stroke-width="2"/>
-                <rect x="12" y="42" width="40" height="14" rx="4" fill="#E8B4B8" stroke="#9E4747" stroke-width="2"/>
-                <path d="M16 36C19 39 22 39 25 36C28 39 31 39 34 36C37 39 40 39 43 36C45 38 47 38 48 36" stroke="#9E4747" stroke-width="2" stroke-linecap="round"/>
-                <line x1="8" y1="56" x2="56" y2="56" stroke="#3A2623" stroke-width="2.5" stroke-linecap="round"/>
-              </svg>
-            </div>
-
-            <p class="lead-quote">
-              “Hari ini adalah yang spesial banget dimana orang yang paling cantik sejagat raya sedang ulang tahun”
-            </p>
-
-            <p class="prose-text">
-              Selamat bertambah usia yaa, Nisaaaa. Semoga hari ini penuh dengan senyuman hangat dan hal-hal baik yang bikin hati kamu bahagia.
-            </p>
-          </div>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Sampul
-            </button>
-            <span class="page-number-mark">Hal. 01</span>
-            <button type="button" class="btn-page-nav btn-next" data-nav-next>
-              Lanjut <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           HALAMAN 3 (LEMBAR 2): Minta Maaf & Pengantar Cerita
-           ========================================================= -->
-      <section class="book-page is-upcoming" inert aria-hidden="true">
-        <div class="page-inner-frame">
-          <div>
-            <p class="chapter-tag">Lembar Kedua • Dari Hati</p>
-            <h2 class="serif-title" data-page-heading tabindex="-1">Sebuah Kata Maaf</h2>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-          </div>
-
-          <div class="story-body">
-            <p class="handwriting-accent" style="text-align: center;">Untuk Annisa,</p>
-
-            <p class="lead-quote">
-              “Minta maaf yaaa Nisss if i have made you uncomfortable”
-            </p>
-
-            <p class="prose-text">
-              Maybe belakangan ini suasana di antara kita terasa agak nervous. Sebelum melangkah lebih jauh di hari spesialmu ini, izinkan i'm sharing sedikit cerita di halaman sebelah...
-            </p>
-          </div>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Kembali
-            </button>
-            <span class="page-number-mark">Hal. 02</span>
-            <button type="button" class="btn-page-nav btn-next" data-nav-next>
-              Baca Ceritaku <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           HALAMAN 4 (LEMBAR 3): Long Text (Diisi oleh Kamu Nanti)
-           ========================================================= -->
-      <section class="book-page is-upcoming" inert aria-hidden="true">
-        <div class="page-inner-frame">
-          <div>
-            <p class="chapter-tag">Lembar Ketiga • Cerita Panjang</p>
-            <h2 class="serif-title" data-page-heading tabindex="-1">Cerita Dari Aku</h2>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-          </div>
-
-          <!-- =======================================================
-               TEMPAT MENGISI LONG TEXT KAMU:
-               Silakan ubah teks di dalam <div class="letter-scroll-box">
-               di bawah ini dengan cerita lengkap versi kamu.
-               ======================================================= -->
-          <div class="letter-scroll-box" tabindex="0" role="region" aria-label="Isi surat cerita">
-            <p>
-              <strong>Annisa</strong>
-            </p>
-            <p>
-              I'am really sorry ygy Nisa yang sebesar besarnya mungkin i diduga sempat punya perasaan angry kepada Annisa saat mau puncak bareng but tidak jadi karena mau ke Cirebon, this is letak perasaan saya tidak ada perasaan marah but just kecewa dan sedih sampai i am feel down diri atau jatuh sakit karena terus memikirkan hal hal yang sudah direncanakan tapi tidak terjadi 
-            </p>
-            <p>
-              I just want you to know that im very happy when i was on your side, because you always make me smile and happy, also you always support me when im down and give me motivation to chase my dream, when i remember it make me smile , edann gpp yay sok english , i still learning niss
-            </p>
-            <p>
-              i hope you always happy and healthy, always success in your life, aamiin, and you can play with me hmmmmmm...... if we meet again ?, can ????? i fell nervous
-            </p>
-            <p>
-               oh yeah, plss you can follow Mojang Jajaka with me??? humm i will excited and lets goooo !!!!!
-            </p>
-          </div>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Kembali
-            </button>
-            <span class="page-number-mark">Hal. 03</span>
-            <button type="button" class="btn-page-nav btn-next" data-nav-next>
-              Lanjut <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           HALAMAN 5 (LEMBAR 4): Interaktif Buka Kado & Pesan Hadiah
-           ========================================================= -->
-      <section class="book-page is-upcoming" inert aria-hidden="true">
-        <div class="page-inner-frame">
-          <div>
-            <p class="chapter-tag">Lembar Keempat • Tanda Pertemanan</p>
-            <h2 class="serif-title" data-page-heading tabindex="-1">Ada Sesuatu Untukmu</h2>
-            <div class="divider-ornament" aria-hidden="true">✦ 🎁 ✦</div>
-          </div>
-
-          <div class="gift-stage">
-            <button
-              type="button"
-              id="gift-box-btn"
-              class="gift-box-btn"
-              aria-expanded="false"
-              aria-controls="gift-message-card"
-            >
-              <div class="gift-svg-wrapper" aria-hidden="true">
-                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Gift Box Base -->
-                  <rect x="22" y="52" width="76" height="54" rx="6" fill="#B85D68" stroke="#3A2623" stroke-width="2.5"/>
-                  <rect x="53" y="52" width="14" height="54" fill="#D4AF37"/>
-                  <!-- Animated Lid & Ribbon -->
-                  <g class="gift-lid">
-                    <path d="M60 36C48 20 32 24 38 36C42 42 60 38 60 38Z" fill="#D4AF37" stroke="#3A2623" stroke-width="2.2"/>
-                    <path d="M60 36C72 20 88 24 82 36C78 42 60 38 60 38Z" fill="#D4AF37" stroke="#3A2623" stroke-width="2.2"/>
-                    <rect x="16" y="36" width="88" height="16" rx="5" fill="#DCA194" stroke="#3A2623" stroke-width="2.5"/>
-                    <rect x="53" y="36" width="14" height="16" fill="#D4AF37"/>
-                  </g>
-                </svg>
-              </div>
-              <span id="gift-tap-badge" class="gift-tap-badge">
-                Ketuk kado untuk membuka ✨
-              </span>
-            </button>
-
-            <div id="gift-message-card" class="gift-message-card" aria-hidden="true">
-              <p class="lead-quote" style="font-size: 1.18rem;">
-                “Sebagai bentuk biar jadi teman lagi, terima hadiahnya ygy, semoga jaketnya sering pakai ke kelas ygy biar makin berdemeg”
-              </p>
-            </div>
-          </div>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Kembali
-            </button>
-            <span class="page-number-mark">Hal. 04</span>
-            <button type="button" id="gift-next-btn" class="btn-page-nav btn-next" data-nav-next>
-              Lanjut <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           HALAMAN 6 (LEMBAR 5): Doa-Doa Terbaik
-           ========================================================= -->
-      <section class="book-page is-upcoming" inert aria-hidden="true">
-        <div class="page-inner-frame">
-          <div>
-            <p class="chapter-tag">Lembar Kelima • Harapan Baik</p>
-            <h2 class="serif-title" data-page-heading tabindex="-1">Doa-Doa Untuk Annisa</h2>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-          </div>
-
-          <!-- =======================================================
-               TEMPAT MENGISI / MENGUBAH DOA-DOA:
-               Kamu juga bisa menyesuaikan daftar doa di bawah ini.
-               ======================================================= -->
-          <ul class="wishes-list" role="list">
-            <li class="wish-item">
-              <span class="wish-icon" aria-hidden="true">✦</span>
-              <span>Semoga panjang umur, sehat selalu, dan selalu dalam lindungan-Nya di setiap langkahmu.</span>
-            </li>
-            <li class="wish-item">
-              <span class="wish-icon" aria-hidden="true">✦</span>
-              <span>Semoga urusan kuliah/sekolah dan semua cita-cita yang sedang Annisa perjuangkan dimudahkan serta dilancarkan.</span>
-            </li>
-            <li class="wish-item">
-              <span class="wish-icon" aria-hidden="true">✦</span>
-              <span>Semoga selalu dikelilingi orang-orang baik yang tulus menyayangi dan mendukungmu.</span>
-            </li>
-            <li class="wish-item">
-              <span class="wish-icon" aria-hidden="true">✦</span>
-              <span>Semoga pertemanan kita kembali hangat dan membawa kebaikan ke depannya. Aamiin ✨</span>
-            </li>
-          </ul>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Kembali
-            </button>
-            <span class="page-number-mark">Hal. 05</span>
-            <button type="button" class="btn-page-nav btn-next" data-nav-next>
-              Penutup <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           HALAMAN 7 (SAMPUL PENUTUP): Terimakasih
-           ========================================================= -->
-      <section class="book-page page-cover is-upcoming" inert aria-hidden="true">
-        <div class="cover-frame">
-          <div>
-            <p class="chapter-tag">Lembar Terakhir</p>
-            <div class="divider-ornament" aria-hidden="true">✦ ❀ ✦</div>
-          </div>
-
-          <div class="story-body">
-            <h2 class="serif-title" data-page-heading tabindex="-1" style="font-size: 2.5rem;">
-              Terimakasih
-            </h2>
-            <p class="handwriting-accent" style="font-size: 1.7rem;">
-              Happy 19th Birthday, Annisa!
-            </p>
-            <p class="prose-text" style="color: rgba(252, 248, 242, 0.82); margin-top: 0.5rem;">
-              Terimakasih sudah meluangkan waktu untuk membuka dan membaca setiap lembar buku kecil ini sampai selesai. Semoga hari ulang tahunmu menyenangkan! ✨
-            </p>
-          </div>
-
-          <div class="page-footer">
-            <button type="button" class="btn-page-nav btn-prev" data-nav-prev>
-              <span aria-hidden="true">←</span> Sebelumnya
-            </button>
-            <button type="button" id="restart-book-btn" class="btn-page-nav btn-next" style="background: var(--gold-primary); color: #231210; border-color: var(--gold-primary);">
-              Baca Ulang ↺
-            </button>
-          </div>
-        </div>
-      </section>
-
+        <button type="button" class="pixel-action-btn" id="btn-finish-scroll">
+          <span>Simpan surat &amp; lanjut jelajah</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <div class="scroll-rod scroll-rod-bottom" aria-hidden="true"></div>
     </div>
-  </main>
+  </div>
 
+  <!-- =========================================================
+       MODAL 5: KADO INTERAKTIF (LEMBAR 4 — Ada Sesuatu Untukmu)
+       ========================================================= -->
+  <div id="modal-gift" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="gift-heading">
+    <div class="pixel-paper-window dialog-story-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup kado">✕</button>
+      <p class="chapter-tag">Lembar Keempat • Tanda Pertemanan</p>
+      <h2 id="gift-heading" class="serif-title">Ada Sesuatu Untukmu</h2>
+      <div class="divider-ornament" aria-hidden="true">✦ 🎁 ✦</div>
+
+      <div class="gift-stage">
+        <button
+          type="button"
+          id="gift-box-btn"
+          class="gift-box-btn"
+          aria-expanded="false"
+          aria-controls="gift-message-card"
+        >
+          <div class="gift-svg-wrapper" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Gift Box Base -->
+              <rect x="22" y="52" width="76" height="54" rx="6" fill="#B85D68" stroke="#3A2623" stroke-width="3"/>
+              <rect x="53" y="52" width="14" height="54" fill="#D4AF37"/>
+              <!-- Animated Lid & Ribbon -->
+              <g class="gift-lid">
+                <path d="M60 36C48 20 32 24 38 36C42 42 60 38 60 38Z" fill="#D4AF37" stroke="#3A2623" stroke-width="2.5"/>
+                <path d="M60 36C72 20 88 24 82 36C78 42 60 38 60 38Z" fill="#D4AF37" stroke="#3A2623" stroke-width="2.5"/>
+                <rect x="16" y="36" width="88" height="16" rx="5" fill="#DCA194" stroke="#3A2623" stroke-width="3"/>
+                <rect x="53" y="36" width="14" height="16" fill="#D4AF37"/>
+              </g>
+            </svg>
+          </div>
+          <span id="gift-tap-badge" class="gift-tap-badge">
+            Ketuk kado untuk membuka ✨
+          </span>
+        </button>
+
+        <div id="gift-message-card" class="gift-message-card" aria-hidden="true">
+          <p class="lead-quote" style="font-size: 1.15rem;">
+            “Sebagai bentuk biar jadi teman lagi, terima hadiahnya ygy, semoga jaketnya sering pakai ke kelas ygy biar makin berdemeg”
+          </p>
+        </div>
+      </div>
+
+      <button type="button" class="pixel-action-btn" id="gift-next-btn">
+        <span>Lanjut ke Laptop Meja</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 6: LAPTOP RETRO OS (Doa-Doa, Surat, Kenangan, Musik)
+       ========================================================= -->
+  <div id="modal-laptop" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="laptop-os-title">
+    <div class="laptop-os-frame">
+      <!-- Top OS Bar -->
+      <div class="os-top-bar">
+        <span class="os-brand">★ BirthdayOS • untuk Annisa</span>
+        <span class="os-clock" id="os-clock">09 NOV • 2007</span>
+      </div>
+
+      <!-- Sunny Pixel Hill Wallpaper Desktop -->
+      <div class="os-desktop-area">
+        <div class="os-sun" aria-hidden="true"></div>
+        <div class="os-cloud os-cloud-1" aria-hidden="true"></div>
+        <div class="os-cloud os-cloud-2" aria-hidden="true"></div>
+        <div class="os-hills" aria-hidden="true"></div>
+
+        <!-- Main App Window -->
+        <div class="os-window">
+          <div class="os-window-titlebar">
+            <span id="laptop-os-title">📋 Catatan &amp; Doa-Doa</span>
+            <button type="button" class="pixel-close-btn os-close-btn" data-close-modal aria-label="Tutup laptop">✕</button>
+          </div>
+
+          <div class="os-window-content">
+            <!-- TAB 1: DOA-DOA / CATATAN (LEMBAR 5) -->
+            <section id="os-tab-wishes" class="os-tab-panel is-active">
+              <div class="wishes-heading-bar">
+                <p class="chapter-tag" style="margin-bottom: 0.15rem;">Lembar Kelima • Harapan Baik</p>
+                <h2 class="serif-title" style="font-size: 1.7rem;">Doa-Doa Untuk Annisa</h2>
+              </div>
+
+              <!-- =======================================================
+                   TEMPAT MENGISI / MENGUBAH DOA-DOA:
+                   Kamu juga bisa menyesuaikan daftar doa di bawah ini.
+                   ======================================================= -->
+              <ul class="wishes-list sticky-notes-grid" role="list">
+                <li class="wish-item sticky-note note-yellow">
+                  <span class="wish-pin" aria-hidden="true">📌</span>
+                  <span class="wish-icon" aria-hidden="true">✦</span>
+                  <span>Semoga panjang umur, sehat selalu, dan selalu dalam lindungan-Nya di setiap langkahmu.</span>
+                </li>
+                <li class="wish-item sticky-note note-pink">
+                  <span class="wish-pin" aria-hidden="true">📌</span>
+                  <span class="wish-icon" aria-hidden="true">✦</span>
+                  <span>Semoga urusan kuliah/sekolah dan semua cita-cita yang sedang Annisa perjuangkan dimudahkan serta dilancarkan.</span>
+                </li>
+                <li class="wish-item sticky-note note-mint">
+                  <span class="wish-pin" aria-hidden="true">📌</span>
+                  <span class="wish-icon" aria-hidden="true">✦</span>
+                  <span>Semoga selalu dikelilingi orang-orang baik yang tulus menyayangi dan mendukungmu.</span>
+                </li>
+                <li class="wish-item sticky-note note-sky">
+                  <span class="wish-pin" aria-hidden="true">📌</span>
+                  <span class="wish-icon" aria-hidden="true">✦</span>
+                  <span>Semoga pertemanan kita kembali hangat dan membawa kebaikan ke depannya. Aamiin ✨</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- TAB 2: SURAT -->
+            <section id="os-tab-letters" class="os-tab-panel" hidden>
+              <div class="wishes-heading-bar">
+                <p class="chapter-tag" style="margin-bottom: 0.15rem;">Arsip Catatan</p>
+                <h2 class="serif-title" style="font-size: 1.6rem;">Baca Ulang Lembar Surat</h2>
+              </div>
+              <div class="os-archive-grid">
+                <button type="button" class="os-archive-card" data-jump-modal="modal-mailbox">
+                  <span class="archive-icon">💌</span>
+                  <strong>Lembar 01 • Taman</strong>
+                  <small>Happy Birthday Annisa</small>
+                </button>
+                <button type="button" class="os-archive-card" data-jump-modal="modal-apology">
+                  <span class="archive-icon">💬</span>
+                  <strong>Lembar 02 • Dari Hati</strong>
+                  <small>Sebuah Kata Maaf</small>
+                </button>
+                <button type="button" class="os-archive-card" data-jump-modal="modal-scroll-letter">
+                  <span class="archive-icon">📜</span>
+                  <strong>Lembar 03 • Gulungan</strong>
+                  <small>Cerita Dari Aku</small>
+                </button>
+                <button type="button" class="os-archive-card" data-jump-modal="modal-gift">
+                  <span class="archive-icon">🎁</span>
+                  <strong>Lembar 04 • Kado</strong>
+                  <small>Ada Sesuatu Untukmu</small>
+                </button>
+              </div>
+            </section>
+
+            <!-- TAB 3: KENANGAN -->
+            <section id="os-tab-album" class="os-tab-panel" hidden>
+              <div class="wishes-heading-bar">
+                <p class="chapter-tag" style="margin-bottom: 0.15rem;">Galeri Pixel</p>
+                <h2 class="serif-title" style="font-size: 1.6rem;">Momen &amp; Harapan Kecil</h2>
+              </div>
+              <div class="os-polaroid-grid">
+                <div class="pixel-polaroid">
+                  <div class="polaroid-art art-garden">🏡 🌸 🐔</div>
+                  <p class="polaroid-title">Taman Kecil</p>
+                  <p class="polaroid-sub">Tempat petualangan 09 November dimulai.</p>
+                </div>
+                <div class="pixel-polaroid">
+                  <div class="polaroid-art art-jacket">🧥 ✨ 🏫</div>
+                  <p class="polaroid-title">Jaket Ke Kelas</p>
+                  <p class="polaroid-sub">Biar sering dipakai ke kelas &amp; makin berdemeg!</p>
+                </div>
+                <div class="pixel-polaroid">
+                  <div class="polaroid-art art-moka">👑 🌟 🤝</div>
+                  <p class="polaroid-title">Mojang Jajaka</p>
+                  <p class="polaroid-sub">Harapan seru buat ikut barengan nanti!</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 4: MUSIK (KASET RETRO) -->
+            <section id="os-tab-music" class="os-tab-panel" hidden>
+              <div class="cassette-player-box">
+                <div class="pixel-cassette" id="pixel-cassette">
+                  <div class="cassette-label-strip">BIRTHDAY MIXTAPE • 09 NOV</div>
+                  <div class="cassette-reels">
+                    <span class="cassette-reel"></span>
+                    <span class="cassette-window"></span>
+                    <span class="cassette-reel"></span>
+                  </div>
+                </div>
+
+                <div class="cassette-eq" id="cassette-eq" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+
+                <p id="cassette-track-title" class="cassette-track-title">Kotak Musik — Happy Birthday</p>
+                <p class="cassette-track-sub">Melodi lembut khusus untuk Annisa</p>
+
+                <div class="cassette-controls">
+                  <button type="button" class="pixel-small-btn" id="btn-prev-track" aria-label="Lagu sebelumnya">◀</button>
+                  <button type="button" class="pixel-action-btn cassette-play-btn" id="btn-cassette-toggle">▶ Putar</button>
+                  <button type="button" class="pixel-small-btn" id="btn-next-track" aria-label="Lagu berikutnya">▶</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Bottom 4-Icon Dock -->
+        <nav class="os-dock" aria-label="Menu Aplikasi Laptop">
+          <button type="button" class="os-dock-item is-active" data-os-tab="wishes">
+            <span class="dock-icon">📋</span>
+            <span>Catatan</span>
+          </button>
+          <button type="button" class="os-dock-item" data-os-tab="letters">
+            <span class="dock-icon">✉️</span>
+            <span>Surat</span>
+          </button>
+          <button type="button" class="os-dock-item" data-os-tab="album">
+            <span class="dock-icon">🖼️</span>
+            <span>Kenangan</span>
+          </button>
+          <button type="button" class="os-dock-item" data-os-tab="music">
+            <span class="dock-icon">📼</span>
+            <span>Musik</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 7A: KUE ULANG TAHUN & MAKE A WISH
+       ========================================================= -->
+  <div id="modal-cake" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="cake-heading">
+    <div class="starry-pixel-card">
+      <div class="starfield-layer" aria-hidden="true"></div>
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup kue">✕</button>
+      <p class="starry-eyebrow">★ SATU HAL KECIL LAGI ★</p>
+      <h2 id="cake-heading" class="starry-title">Pejamkan mata.<br>Buat sebuah harapan.</h2>
+
+      <!-- Pixel 2-Tier Cake Illustration -->
+      <div class="pixel-cake-stage" id="pixel-cake-stage" aria-hidden="true">
+        <div class="pixel-candle-flame" id="cake-flame"></div>
+        <div class="pixel-candle-stick"></div>
+        <div class="pixel-cake-top"></div>
+        <div class="pixel-cake-base"></div>
+        <div class="pixel-cake-plate"></div>
+      </div>
+
+      <p class="starry-sub">
+        Semoga yang kamu simpan di dalam hati menemukan jalannya untuk menjadi nyata.
+      </p>
+
+      <button type="button" class="starry-cta-btn" id="btn-blow-candle">
+        <span>Padamkan lilinnya →</span>
+      </button>
+      <p class="starry-footnote">Cukup sentuh tombolnya. Harapanmu tetap rahasia.</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 7B: KARTU BINTANG PENUTUP (LEMBAR TERAKHIR)
+       ========================================================= -->
+  <div id="modal-finale" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="finale-heading">
+    <div class="starry-pixel-card finale-card">
+      <div class="starfield-layer" aria-hidden="true"></div>
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup penutup">✕</button>
+
+      <div class="finale-crest" aria-hidden="true">🎂</div>
+      <p class="starry-eyebrow">Lembar Terakhir</p>
+      <div class="golden-completion-ribbon">★ PETUALANGAN SELESAI ★</div>
+
+      <h2 id="finale-heading" class="serif-title finale-serif">Terimakasih</h2>
+      <p class="handwriting-accent finale-script">Happy 19th Birthday, Annisa!</p>
+
+      <p class="starry-sub finale-prose">
+        Terimakasih sudah meluangkan waktu untuk membuka dan membaca setiap lembar buku kecil ini sampai selesai. Semoga hari ulang tahunmu menyenangkan! ✨
+      </p>
+
+      <button type="button" class="starry-cta-btn" data-close-modal>
+        <span>Jelajahi rumah &amp; taman →</span>
+      </button>
+
+      <div class="finale-links-row">
+        <button type="button" class="finale-ghost-btn" data-jump-modal="modal-scroll-letter">📜 Baca surat lagi</button>
+        <button type="button" class="finale-ghost-btn" data-jump-modal="modal-laptop">💻 Buka laptop doa</button>
+      </div>
+
+      <button type="button" id="restart-book-btn" class="finale-restart-btn">
+        Baca Ulang ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BONUS 1: MESIN ARCADE (Block Drop / Tetris Mini-Game)
+       ========================================================= -->
+  <div id="modal-arcade" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="arcade-heading">
+    <div class="arcade-cabinet-frame">
+      <div class="arcade-header-bar">
+        <span id="arcade-heading" class="arcade-brand">🕹️ Birthday PLAY — Block Drop</span>
+        <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup arcade">✕</button>
+      </div>
+
+      <div class="arcade-body">
+        <div class="arcade-side-panel">
+          <div class="arcade-stat-box">
+            <span class="stat-label">SKOR</span>
+            <strong id="tetris-score">0</strong>
+          </div>
+          <div class="arcade-stat-box">
+            <span class="stat-label">BARIS</span>
+            <strong id="tetris-lines">0</strong>
+          </div>
+          <div class="arcade-stat-box">
+            <span class="stat-label">LEVEL</span>
+            <strong id="tetris-level">1</strong>
+          </div>
+          <div class="arcade-stat-box">
+            <span class="stat-label">BERIKUTNYA</span>
+            <canvas id="tetris-next-canvas" width="72" height="72"></canvas>
+          </div>
+        </div>
+
+        <canvas id="tetris-board" width="200" height="400" class="tetris-board-canvas"></canvas>
+      </div>
+
+      <div class="arcade-controls-footer">
+        <div class="arcade-touch-row">
+          <button type="button" class="arcade-pad-btn" id="tet-left" aria-label="Geser kiri">◀</button>
+          <button type="button" class="arcade-pad-btn" id="tet-rotate" aria-label="Putar">↻</button>
+          <button type="button" class="arcade-pad-btn" id="tet-down" aria-label="Turun cepat">▼</button>
+          <button type="button" class="arcade-pad-btn" id="tet-right" aria-label="Geser kanan">▶</button>
+          <button type="button" class="arcade-pad-btn arcade-drop-btn" id="tet-drop">Jatuhkan</button>
+        </div>
+        <button type="button" class="pixel-action-btn arcade-start-btn" id="tetris-start-btn">▶ Mulai / Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BONUS 2: STUDIO FOTO 3-JEPRET (Photobooth Pixel)
+       ========================================================= -->
+  <div id="modal-photobooth" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="booth-heading">
+    <div class="pixel-paper-window photobooth-window">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup studio foto">✕</button>
+      <p class="chapter-tag" style="text-align: left; margin-bottom: 0.2rem;">STUDIO FOTO TAMAN KECIL</p>
+      <h2 id="booth-heading" class="pixel-alert-title" style="text-align: left; margin-bottom: 0.75rem;">Tiga jepret, satu kenangan.</h2>
+
+      <div class="photobooth-layout">
+        <!-- Left: Live Viewfinder & Capture -->
+        <div class="booth-viewfinder-col">
+          <div class="booth-viewfinder-frame">
+            <canvas id="booth-live-canvas" width="220" height="280"></canvas>
+            <div id="booth-flash" class="booth-flash"></div>
+            <div id="booth-countdown" class="booth-countdown is-hidden">3</div>
+          </div>
+
+          <button type="button" class="booth-snap-btn" id="booth-snap-btn">
+            📸 Ambil Foto! (<span id="booth-shot-counter">0</span>/3)
+          </button>
+        </div>
+
+        <!-- Middle: Pose, Backdrop & Frame Color -->
+        <div class="booth-options-col">
+          <div class="booth-group">
+            <span class="booth-group-label">1. PILIH POSE ANNISA</span>
+            <div class="booth-pill-grid" id="booth-pose-list">
+              <button type="button" class="booth-opt-btn is-selected" data-pose="idle">😊 Senyum</button>
+              <button type="button" class="booth-opt-btn" data-pose="peace">✌️ Peace</button>
+              <button type="button" class="booth-opt-btn" data-pose="heart">💖 Hati</button>
+              <button type="button" class="booth-opt-btn" data-pose="cheer">🌟 Ceria</button>
+              <button type="button" class="booth-opt-btn" data-pose="jacket">🧥 Jaket</button>
+              <button type="button" class="booth-opt-btn" data-pose="moka">👑 Mojang</button>
+            </div>
+          </div>
+
+          <div class="booth-group">
+            <span class="booth-group-label">2. LATAR BELAKANG</span>
+            <div class="booth-pill-grid" id="booth-bg-list">
+              <button type="button" class="booth-opt-btn is-selected" data-bg="stars">🌌 Bintang</button>
+              <button type="button" class="booth-opt-btn" data-bg="garden">🌳 Taman</button>
+              <button type="button" class="booth-opt-btn" data-bg="sunset">🌅 Senja</button>
+              <button type="button" class="booth-opt-btn" data-bg="pastel">🌸 Pastel</button>
+            </div>
+          </div>
+
+          <div class="booth-group">
+            <span class="booth-group-label">3. BINGKAI STRIP</span>
+            <div class="booth-color-row" id="booth-frame-list">
+              <button type="button" class="booth-swatch is-selected" data-frame="#fcf8f2" style="background:#fcf8f2;" aria-label="Krem"></button>
+              <button type="button" class="booth-swatch" data-frame="#f8d7da" style="background:#f8d7da;" aria-label="Merah Muda"></button>
+              <button type="button" class="booth-swatch" data-frame="#2c201d" style="background:#2c201d;" aria-label="Cokelat Gelap"></button>
+              <button type="button" class="booth-swatch" data-frame="#d4af37" style="background:#d4af37;" aria-label="Emas"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3-Frame Vertical Strip Output -->
+        <div class="booth-strip-col">
+          <span class="booth-group-label">HASIL STRIP (3 FOTO)</span>
+          <canvas id="booth-strip-canvas" width="132" height="360" class="booth-strip-canvas"></canvas>
+          <div class="booth-strip-actions">
+            <button type="button" class="pixel-small-btn" id="booth-reset-btn">Ulangi</button>
+            <button type="button" class="pixel-action-btn booth-dl-btn" id="booth-download-btn" disabled>Unduh PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PETA & PINTASAN CEPAT (Quest Map + Direct Sheet Jumps)
+       ========================================================= -->
+  <div id="modal-quest-map" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="map-heading">
+    <div class="pixel-paper-window dialog-story-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup peta">✕</button>
+      <p class="chapter-tag">NAVIGASI CEPAT &amp; PROGRESS</p>
+      <h2 id="map-heading" class="serif-title">Peta Taman Kecil &amp; Lembar</h2>
+      <div class="divider-ornament" aria-hidden="true">✦ 🗺️ ✦</div>
+
+      <p class="prose-text" style="margin-bottom: 0.75rem;">
+        Kamu bisa berjalan santai menyusuri dunia pixel, atau langsung pindah ke salah satu lokasi berikut:
+      </p>
+
+      <div class="map-locations-grid">
+        <button type="button" class="map-loc-btn" data-teleport-scene="outdoor" data-teleport-target="mailbox">
+          <span class="loc-icon">💌</span>
+          <div>
+            <strong>Kotak Surat</strong>
+            <small>Lembar 01 • Taman</small>
+          </div>
+          <span class="loc-status" id="status-mailbox">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="outdoor" data-teleport-target="fruit_stall">
+          <span class="loc-icon">🍎</span>
+          <div>
+            <strong>Gerai Buah</strong>
+            <small>Cari Kunci Rumah</small>
+          </div>
+          <span class="loc-status" id="status-key">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="outdoor" data-teleport-target="house_door">
+          <span class="loc-icon">🏡</span>
+          <div>
+            <strong>Pintu Rumah</strong>
+            <small>Menuju Ruang Keluarga</small>
+          </div>
+          <span class="loc-status" id="status-door">Terkunci</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="indoor" data-teleport-target="sender">
+          <span class="loc-icon">📜</span>
+          <div>
+            <strong>Cerita Dari Aku</strong>
+            <small>Lembar 02 &amp; 03 • Dalam</small>
+          </div>
+          <span class="loc-status" id="status-scroll">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="indoor" data-teleport-target="gift">
+          <span class="loc-icon">🎁</span>
+          <div>
+            <strong>Kotak Kado</strong>
+            <small>Lembar 04 • Dalam</small>
+          </div>
+          <span class="loc-status" id="status-gift">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="indoor" data-teleport-target="laptop">
+          <span class="loc-icon">💻</span>
+          <div>
+            <strong>Laptop Doa</strong>
+            <small>Lembar 05 • Musik</small>
+          </div>
+          <span class="loc-status" id="status-laptop">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="indoor" data-teleport-target="cake">
+          <span class="loc-icon">🎂</span>
+          <div>
+            <strong>Kue Harapan</strong>
+            <small>Lembar Penutup</small>
+          </div>
+          <span class="loc-status" id="status-cake">Belum</span>
+        </button>
+
+        <button type="button" class="map-loc-btn" data-teleport-scene="outdoor" data-teleport-target="arcade">
+          <span class="loc-icon">🕹️</span>
+          <div>
+            <strong>Arcade &amp; Foto</strong>
+            <small>Mini-Game Taman</small>
+          </div>
+          <span class="loc-status">Bonus</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL BANTUAN KONTROL
+       ========================================================= -->
+  <div id="modal-controls-help" class="rpg-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="help-heading">
+    <div class="pixel-paper-window dialog-compact-card">
+      <button type="button" class="pixel-close-btn" data-close-modal aria-label="Tutup bantuan">✕</button>
+      <p class="chapter-tag">PANDUAN PETUALANGAN</p>
+      <h2 id="help-heading" class="serif-title">Cara Menjelajah</h2>
+      <ul class="help-list">
+        <li><strong>Berjalan:</strong> Gunakan tombol <code>W A S D</code> / panah, D-Pad di layar, atau langsung klik tanah / objek tujuan.</li>
+        <li><strong>Berinteraksi:</strong> Dekati objek bercahaya (panah emas di atasnya) lalu tekan <code>E</code>, <code>Spasi</code>, atau ketuk tombol <strong>Periksa</strong>.</li>
+        <li><strong>Pintasan:</strong> Tekan tombol <strong>Peta</strong> di kanan atas kapan saja untuk melihat progres atau langsung pindah ruangan.</li>
+      </ul>
+      <button type="button" class="pixel-action-btn" data-close-modal>Siap Jelajah!</button>
+    </div>
+  </div>
+
+  <!-- Three.js CDN (with graceful 2D diorama fallback inside world.js if offline/WebGL blocked) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="world.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
