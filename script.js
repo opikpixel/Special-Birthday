@@ -549,6 +549,10 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'arcade':
         openModal('modal-arcade');
+        if (blockDropGame) {
+          if (!blockDropGame.hasStarted) blockDropGame.start();
+          else blockDropGame.resume();
+        }
         break;
       case 'photobooth':
         openModal('modal-photobooth');
@@ -814,7 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
     nameInput.addEventListener('blur', () => {
       const val = nameInput.value.trim();
       if (val.length > 0 && !isAnswerAnnisa(val)) {
-        showGateError('Hmm, belum tepat nih. Coba ketik nama panggilan: Annisa ✨');
+        showGateError('Hmm, belum tepat nih. Coba ketik nama yang sesuai ✨');
       }
     });
   }
@@ -832,7 +836,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (!isAnswerAnnisa(value)) {
-        showGateError('Hmm, sepertinya bukan itu namanya. Petunjuk: namanya "Annisa" 🌸');
+        showGateError('Hmm, sepertinya bukan itu namanya. Coba ketik nama yang sesuai 🌸');
         nameInput.focus();
         return;
       }
@@ -904,6 +908,7 @@ document.addEventListener('DOMContentLoaded', () => {
       this.score = 0;
       this.lines = 0;
       this.level = 1;
+      this.hasStarted = false;
       this.running = false;
       this.timerId = null;
       this.bindEvents();
@@ -931,11 +936,19 @@ document.addEventListener('DOMContentLoaded', () => {
       this.level = 1;
       this.current = this.randomPiece();
       this.next = this.randomPiece();
+      this.hasStarted = true;
       this.running = true;
       this.updateStats();
       if (this.timerId) clearInterval(this.timerId);
       this.timerId = setInterval(() => this.tick(), 520);
       this.draw();
+    }
+
+    resume() {
+      if (!this.hasStarted || this.running) return;
+      this.running = true;
+      if (this.timerId) clearInterval(this.timerId);
+      this.timerId = setInterval(() => this.tick(), 520);
     }
 
     pause() {

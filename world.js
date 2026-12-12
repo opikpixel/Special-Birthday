@@ -638,16 +638,21 @@
       // Place Annisa cleanly right in front of the target
       let offsetZ = 1.25;
       let offsetX = 0;
-      if (targetId === 'exit_door') offsetZ = -1.1;
-      if (targetId === 'arcade' || targetId === 'photobooth') {
-        offsetX = -1.2;
-        offsetZ = 0.2;
+      let faceDir = 'up';
+      if (targetId === 'exit_door') {
+        offsetZ = -1.1;
+        faceDir = 'down';
+      } else if (targetId === 'arcade' || targetId === 'photobooth' || targetId === 'laptop') {
+        offsetX = -1.25;
+        offsetZ = 0;
+        faceDir = 'right';
       }
       this.switchScene(sceneName, {
         x: Math.max(this.scenesData[sceneName].bounds.minX, Math.min(this.scenesData[sceneName].bounds.maxX, target.x + offsetX)),
         z: Math.max(this.scenesData[sceneName].bounds.minZ, Math.min(this.scenesData[sceneName].bounds.maxZ, target.z + offsetZ))
       });
-      this.player.dir = 'up';
+      this.player.dir = faceDir;
+      this._refreshPlayerSprite();
       this._syncPlayerVisuals();
     }
 
